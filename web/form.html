@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Request a quote</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> <span id="shop">Request a quote</span></span>
+    <span class="sp"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap narrow">
+  <h1 class="page">Request a quote</h1>
+  <noscript><p class="flash" data-level="bad">This form needs JavaScript. Nothing can be sent from this browser: please contact the shop directly.</p></noscript>
+  <p class="flash" id="flash" role="alert" hidden></p>
+
+  <section class="card" id="done" tabindex="-1" hidden>
+    <h2>Your enquiry is with the shop</h2>
+    <p class="bigref" id="ref"></p>
+    <p id="done-text"></p>
+    <p>This is a request for a price, not an order. Keep the number above to ask about it.</p>
+    <div class="btnrow"><button class="btn primary" type="button" id="again">Send another part</button></div>
+  </section>
+
+  <form class="card" id="rfq">
+    <p class="hintp">Send one part at a time. The shop will reply with a price.</p>
+    <div class="field"><label for="part">Part name or drawing number</label><input type="text" id="part" name="part" maxlength="200" required></div>
+    <div class="field"><label for="quantity">Quantity, pieces</label><input type="text" inputmode="numeric" id="quantity" name="quantity" required></div>
+    <div class="field"><label for="drawing">Drawing <span class="hint" id="limits"></span></label><input type="file" id="drawing" name="drawing" multiple></div>
+    <div class="field"><label for="material">Material <span class="hint">if you know it</span></label><input type="text" id="material" name="material" maxlength="200"></div>
+    <div class="field"><label for="materialBy">Who supplies the material? <span class="hint">“you” is the shop</span></label><select id="materialBy" name="materialBy" required></select></div>
+    <div class="field"><label for="needBy">Needed by <span class="hint">optional</span></label><input type="date" id="needBy" name="needBy"></div>
+    <div class="field"><label for="notes">Notes <span class="hint">finish, tolerance, other quantities; needed if there is no drawing</span></label><textarea id="notes" name="notes" rows="4" maxlength="4000"></textarea></div>
+    <div class="field"><label for="name">Your name</label><input type="text" id="name" name="name" maxlength="100" autocomplete="name" required></div>
+    <div class="field"><label for="company">Company <span class="hint">optional</span></label><input type="text" id="company" name="company" maxlength="120" autocomplete="organization"></div>
+    <div class="field"><label for="phone">Phone <span class="hint">phone or email is needed</span></label><input type="tel" id="phone" name="phone" maxlength="30" autocomplete="tel"></div>
+    <div class="field"><label for="email">Email</label><input type="email" id="email" name="email" maxlength="200" autocomplete="email"></div>
+    <p class="hintp">What you type and attach is kept on the shop's own computer, for the shop to price and answer.</p>
+    <div class="btnrow"><button class="btn primary" type="submit" id="send">Send enquiry</button></div>
+  </form>
+</main>
+
+<script src="assets/ui.js"></script>
+<script src="assets/form.js"></script>
+</body>
+</html>

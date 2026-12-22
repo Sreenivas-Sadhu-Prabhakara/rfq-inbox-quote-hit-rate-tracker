@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>RFQ Inbox &amp; Quote Hit-Rate Tracker · Open MSME</title>
+<meta name="description" content="A free tool for job shops in India and the Philippines: one form for customers to send a drawing and quantity, a costing sheet to price it, and an honest hit rate by customer and price band.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> RFQ Inbox <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Job shops · India and the Philippines</p>
+    <h1>RFQ inbox and quote hit-rate tracker</h1>
+    <p class="lede">Enquiries come in on WhatsApp, email and phone, and some are never answered. This tool keeps them in one list, prices them from your own machine rates, and shows how many of your quotes turn into orders, for each customer and each size of job.</p>
+    <div class="who">
+      <span class="pill">Machining, fabrication and other job shops</span>
+      <span class="pill">Runs on your own computer</span>
+    </div>
+  </section>
+
+  <div class="prose">
+    <h2>What it does</h2>
+    <ul>
+      <li><strong>One link for customers.</strong> They fill in the part, the quantity and how to reach them, and attach a drawing. They get a reference number once it is saved on your computer. You add the enquiries that come by WhatsApp, email or phone yourself.</li>
+      <li><strong>Costing.</strong> Material, setup and running time on each machine, outside work, rejection, overhead and profit give a price per piece. A blank box is refused, not counted as zero. A price below cost is pointed out.</li>
+      <li><strong>Quote message.</strong> The tool writes the message and opens WhatsApp or your email with it. You press send, and then mark the quote as sent.</li>
+      <li><strong>Hit rate.</strong> Won, lost, lost on price, no answer and still waiting, by customer and by the total of the quote.</li>
+    </ul>
+
+    <h2>Read this before you give out the link</h2>
+    <p>The form runs on your computer, not on a website of ours. Customers outside your building can open it only if your computer is on and online, and someone has given the form a public address through a tunnel or a reverse proxy. The tool cannot check that from inside. It shows when the form was last opened, and tells you how to test it from a phone.</p>
+    <p>Without that, the tool still works for enquiries you type in, and for a phone or tablet on your own Wi-Fi.</p>
+
+    <h2>How the hit rate is counted</h2>
+    <ul>
+      <li>Hit rate = won ÷ (won + lost + closed with no answer). Customers who never reply count as not won.</li>
+      <li>An enquiry counts once, even if you sent three prices for it.</li>
+      <li>A quote counts only after you mark it as sent.</li>
+      <li>While quotes are waiting, the page also shows how low or high the rate can still end up.</li>
+      <li>With fewer than 10 results, the rate is marked as too few to rely on.</li>
+      <li>Two customers with nearly the same name are pointed out. You decide whether they are one.</li>
+    </ul>
+
+    <h2>A worked example, with made-up figures</h2>
+    <p>200 good pieces, 4% rejection, so 200 ÷ 0.96 = 208.33 pieces are made.</p>
+    <table class="breakdown">
+      <tbody>
+        <tr><td>Material, ₹45.50 × 208.33</td><td class="num">₹9,479.17</td></tr>
+        <tr><td>VMC at ₹600 an hour: 45 min setup + 3.5 min a piece = 12.90 hours</td><td class="num">₹7,741.67</td></tr>
+        <tr><td>Lathe at ₹350 an hour: 20 min setup + 1.25 min a piece = 4.67 hours</td><td class="num">₹1,635.76</td></tr>
+        <tr><td>Outside work, ₹6 × 208.33</td><td class="num">₹1,250.00</td></tr>
+        <tr><td>Overhead, 12% of the lines above</td><td class="num">₹2,412.79</td></tr>
+        <tr class="total"><td>Cost of the lot</td><td class="num">₹22,519.39</td></tr>
+      </tbody>
+    </table>
+    <p>With 20% profit added on cost, the price is ₹135.12 a piece, rounded up to the next paisa, or ₹27,024.00 for the lot. The profit is ₹4,504.61. That is 20.0% on cost but only 16.7% of the price. The tool shows both.</p>
+
+    <h2>Install and run</h2>
+    <p>You need <a href="https://go.dev/dl/">Go</a> 1.25 or later to build it. Nothing else is needed.</p>
+    <pre tabindex="0">git clone https://github.com/sreenivas-sadhu-prabhakara/rfq-inbox-quote-hit-rate-tracker
+cd rfq-inbox-quote-hit-rate-tracker
+go build -o rfq-inbox-quote-hit-rate-tracker .
+
+# your screens only, customer form shut
+./rfq-inbox-quote-hit-rate-tracker
+
+# with the customer form open on port 8081
+./rfq-inbox-quote-hit-rate-tracker -form-addr 0.0.0.0:8081</pre>
+    <p>Then open <code>http://127.0.0.1:8080</code>. That address has your costs and customers on it and no password, so it answers this computer only. The form's address serves the form and nothing else.</p>
+
+    <h2>What it does not do</h2>
+    <ul>
+      <li>It sends no message, and does not know whether a message arrived.</li>
+      <li>It prices one part and one quantity in each enquiry.</li>
+      <li>It adds no GST or VAT. The message says taxes and freight are extra.</li>
+      <li>It does not read drawings or scan files for viruses. Open files from strangers with care.</li>
+      <li>It cannot say why your rate is what it is. It counts only what you record.</li>
+    </ul>
+    <div class="note">Your price is your decision. The costing adds up what you type and knows nothing about the job that you leave out.</div>
+
+    <h2>Related tools</h2>
+    <ul>
+      <li><a href="https://sreenivas-sadhu-prabhakara.github.io/machine-hour-rate-shop-overhead-costing/">Machine hour-rate calculator</a>: work out the rates to put in here.</li>
+      <li><a href="https://sreenivas-sadhu-prabhakara.github.io/machining-quote-calculator/">Machining quote calculator</a>: a quick price with nothing saved.</li>
+      <li><a href="https://sreenivas-sadhu-prabhakara.github.io/drawing-revision-control-controlled-copy/">Drawing revision control</a>: keep track of the drawings once you have the order.</li>
+    </ul>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://github.com/sreenivas-sadhu-prabhakara/rfq-inbox-quote-hit-rate-tracker">Source code</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

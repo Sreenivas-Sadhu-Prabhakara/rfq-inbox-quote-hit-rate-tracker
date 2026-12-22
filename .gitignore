@@ -1,0 +1,16 @@
+# the built binary
+/rfq-inbox-quote-hit-rate-tracker
+/rfq-inbox-quote-hit-rate-tracker.exe
+
+# customers' enquiries, drawings and your prices: never commit them
+*-data.json
+*-data.json.tmp-*
+*-data-files/
+quotes.csv
+
+.tmp/
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/

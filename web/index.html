@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>RFQ Inbox &amp; Quote Hit Rate · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> RFQ Inbox <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1 class="page">Enquiries, quotes and hit rate</h1>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="inbox" aria-pressed="true">Inbox</button>
+    <button type="button" data-tab="add" aria-pressed="false">Add an enquiry</button>
+    <button type="button" data-tab="rate" aria-pressed="false">Hit rate</button>
+    <button type="button" data-tab="link" aria-pressed="false">Customer link</button>
+    <button type="button" data-tab="settings" aria-pressed="false">Settings</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <section class="card panel" id="panel-inbox"><p>Loading your enquiries. If this message stays, the tool is not running.</p></section>
+
+  <section class="card panel" id="panel-add" hidden>
+    <h2>Add an enquiry that came by WhatsApp, email or phone</h2>
+    <form id="add-form">
+      <div class="row2">
+        <div class="field"><label for="a-channel">How it came in</label><select id="a-channel" name="channel"></select></div>
+        <div class="field"><label for="a-received">Date received</label><input type="date" id="a-received" name="receivedOn" required></div>
+        <div class="field"><label for="a-name">Contact name</label><input type="text" id="a-name" name="name" maxlength="100"></div>
+        <div class="field"><label for="a-company">Company</label><input type="text" id="a-company" name="company" maxlength="120"></div>
+        <div class="field"><label for="a-phone">Phone</label><input type="tel" id="a-phone" name="phone" maxlength="30"></div>
+        <div class="field"><label for="a-email">Email</label><input type="email" id="a-email" name="email" maxlength="200"></div>
+        <div class="field"><label for="a-part">Part</label><input type="text" id="a-part" name="part" maxlength="200" required placeholder="name or drawing number"></div>
+        <div class="field"><label for="a-quantity">Quantity, pieces</label><input type="text" inputmode="numeric" id="a-quantity" name="quantity" required></div>
+        <div class="field"><label for="a-material">Material</label><input type="text" id="a-material" name="material" maxlength="200"></div>
+        <div class="field"><label for="a-by">Who supplies the material <span class="hint">“you” is your shop</span></label><select id="a-by" name="materialBy"></select></div>
+        <div class="field"><label for="a-need">Needed by</label><input type="date" id="a-need" name="needBy"></div>
+        <div class="field"><label for="a-files">Drawings <span class="hint">up to 5 files, 25 MB together</span></label><input type="file" id="a-files" name="drawing" multiple></div>
+      </div>
+      <div class="field"><label for="a-notes">Notes</label><textarea id="a-notes" name="notes" rows="3" maxlength="4000"></textarea></div>
+      <div class="btnrow"><button class="btn primary" type="submit">Add enquiry</button></div>
+    </form>
+    <p class="hintp">One enquiry is one part. The same phone number or email address as an earlier enquiry puts it under the same customer.</p>
+  </section>
+
+  <section class="card panel" id="panel-rate" hidden>
+    <h2>Hit rate</h2>
+    <div class="row3">
+      <div class="field"><label for="r-from">First quoted from</label><input type="date" id="r-from"></div>
+      <div class="field"><label for="r-to">to</label><input type="date" id="r-to"></div>
+      <div class="field end"><a class="btn ghost" href="api/quotes.csv" download="quotes.csv">Download every quote (CSV)</a></div>
+    </div>
+    <div id="rate-body"></div>
+  </section>
+
+  <section class="card panel" id="panel-link" hidden></section>
+
+  <section class="card panel" id="panel-settings" hidden>
+    <h2>Settings</h2>
+    <form id="settings-form">
+      <div class="row2">
+        <div class="field"><label for="s-shop">Shop name <span class="hint">customers see it</span></label><input type="text" id="s-shop" maxlength="120"></div>
+        <div class="field"><label for="s-currency">Money</label><select id="s-currency"><option value="INR">Indian rupees (₹)</option><option value="PHP">Philippine pesos (₱)</option></select></div>
+      </div>
+      <h3>Machine rates</h3>
+      <p class="hintp">Your cost for one hour of each machine, before profit. If the rate already has shop overheads in it, set overhead to 0 below or they are charged twice. The <a href="https://sreenivas-sadhu-prabhakara.github.io/machine-hour-rate-shop-overhead-costing/">machine hour-rate calculator</a> works a rate out.</p>
+      <div id="s-machines"></div>
+      <button class="btn ghost small" type="button" id="s-add-machine">Add a machine</button>
+      <h3>Usual figures</h3>
+      <p class="hintp">These fill in each new quote. Leave one blank to type it every time.</p>
+      <div class="row2">
+        <div class="field"><label for="s-reject">Rejection % <span class="hint">of pieces made</span></label><input type="text" inputmode="decimal" id="s-reject"></div>
+        <div class="field"><label for="s-overhead">Overhead % <span class="hint">added on cost</span></label><input type="text" inputmode="decimal" id="s-overhead"></div>
+        <div class="field"><label for="s-markup">Profit % <span class="hint">added on cost</span></label><input type="text" inputmode="decimal" id="s-markup"></div>
+        <div class="field"><label for="s-days">Days a price stays valid</label><input type="text" inputmode="numeric" id="s-days"></div>
+      </div>
+      <h3>Price bands</h3>
+      <p class="hintp">The hit rate is split by the total of the quote. Type the limits, lowest first. The ones filled in at the start are only an example: set limits that split your own quotes.</p>
+      <div class="row5" id="s-bands"></div>
+      <div class="btnrow"><button class="btn primary" type="submit">Save settings</button></div>
+    </form>
+    <h3>Your data</h3>
+    <p class="hintp">Everything is on this computer. To back it up, stop the tool and copy both of these:</p>
+    <p class="path" id="s-path"></p>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>Nothing leaves this computer unless you send it.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
