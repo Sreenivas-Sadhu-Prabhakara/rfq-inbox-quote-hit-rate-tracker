@@ -295,7 +295,7 @@
     function addOp(o) {
       var op = { machine: text(o.machine, { maxLength: 80, autocomplete: "off" }), rate: figure(o.rate), setup: figure(o.setup), cycle: figure(o.cycle) };
       op.machine.setAttribute("list", "known-machines");
-      var filled = null; // the rate this box last took from the rate list
+      var filled = o.rate || null; // the rate that belongs to the machine named: from the rate list, or carried over from the last quote
       op.machine.addEventListener("input", function () {
         var m = usual.machines.find(function (x) { return x.name.toLowerCase() === op.machine.value.trim().toLowerCase(); });
         if (m) { op.rate.value = filled = m.rate; } else if (filled !== null && op.rate.value === filled) { op.rate.value = ""; filled = null; } // another machine's rate must not stay behind

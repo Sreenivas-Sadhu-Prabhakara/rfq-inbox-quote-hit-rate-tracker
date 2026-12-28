@@ -31,8 +31,8 @@ No law governs this work, so there is no regulation to cite. These are the rules
 | Fewer than 10 results is marked "too few to rely on" | This tool's own choice | no source |
 | Material, outside work and running time are paid for on the rejected pieces too: good pieces ÷ (1 − rejection %). Setup is paid once. | Ordinary job costing, written out in `internal/rfq/cost.go` | no source |
 | Profit % is added on cost. The share of the price is shown beside it. | Ordinary markup and margin arithmetic | no source |
-| `https://wa.me/<number>` takes the full number in international format, without zeroes, brackets or dashes | [WhatsApp Help Center](https://faq.whatsapp.com/5913398998672934/?locale=en_US) | 22 December 2026 |
-| Philippine mobile numbers: +63, then ten digits starting with 9, without the leading 0 | [Wikipedia](https://en.wikipedia.org/wiki/Telephone_numbers_in_the_Philippines), not an official source | 22 December 2026 |
+| `https://wa.me/<number>` takes the full number in international format, without zeroes, brackets or dashes | [WhatsApp Help Center](https://faq.whatsapp.com/5913398998672934/?locale=en_US) | 22 December 2026, re-read 28 December 2026 |
+| Philippine mobile numbers: +63, then ten digits starting with 9, without the leading 0. The page notes some newer VoIP codes start with 8: for those the tool opens WhatsApp without a number and the shop picks the contact | [Wikipedia](https://en.wikipedia.org/wiki/Telephone_numbers_in_the_Philippines), not an official source | 22 December 2026, re-read 28 December 2026 |
 | Indian numbers: +91, then ten digits, without the leading 0 | [Wikipedia](https://en.wikipedia.org/wiki/Telephone_numbers_in_India), not an official source | 22 December 2026 |
 | An Indian mobile number starts with 6, 7, 8 or 9 | General knowledge, no source found. The number is shown on the button before WhatsApp opens. | no |
 
