@@ -526,3 +526,28 @@ func TestHitRatePeriod(t *testing.T) {
 	_, err := b.HitRate(on(1), on(0), DayOf(at(2)))
 	refused(t, err, "before")
 }
+
+// A new price starts from the last quote, rates and all. If the rate list has
+// moved since, the shop must be told before the old rate goes out again.
+func TestRequoteAtAnOldRateIsPointedOut(t *testing.T) {
+	b := New()
+	e := add(t, b, "Asha", "9811111111")
+	must(t, b.SaveSettings(SettingsForm{Currency: INR, ValidDays: "15", Machines: []MachineForm{{"VMC", "650"}}}))
+	f := flat("10")
+	f.Operations = []OperationForm{{"vmc ", "600", "10", "1"}, {"Grinder", "400", "5", "1"}}
+	p, err := b.Price(e, f)
+	must(t, err)
+	all := strings.Join(p.Warnings, "\n")
+	if !strings.Contains(all, "vmc is costed at ₹600.00 an hour, and your rate list now says ₹650.00") {
+		t.Errorf("old rate not pointed out: %q", all)
+	}
+	if strings.Contains(all, "Grinder") {
+		t.Errorf("a machine not on the list was flagged: %q", all)
+	}
+	f.Operations[0].Rate = "650"
+	p, err = b.Price(e, f)
+	must(t, err)
+	if strings.Contains(strings.Join(p.Warnings, ""), "rate list now says") {
+		t.Errorf("flagged at the current rate: %q", p.Warnings)
+	}
+}

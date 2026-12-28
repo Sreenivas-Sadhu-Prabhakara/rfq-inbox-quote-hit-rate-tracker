@@ -30,6 +30,15 @@
   function text(value, props) { return h("input", Object.assign({ type: "text", value: value || "" }, props || {})); }
   function figure(value) { return text(value, { inputmode: "decimal", autocomplete: "off" }); }
   function dateInput(value) { return h("input", { type: "date", value: value || "" }); }
+  // A date that starts as "today + offset" keeps up with the clock until the
+  // user types one, so a page left open overnight does not offer yesterday.
+  function todayInput(offset, input) {
+    input = input || dateInput("");
+    input.value = addDays(state.today, offset);
+    input.dataset.today = String(offset);
+    input.addEventListener("input", function () { delete input.dataset.today; });
+    return input;
+  }
   function pick(values, first) {
     var s = h("select");
     if (first) s.add(new Option(first, ""));
@@ -107,7 +116,9 @@
   // New enquiries arrive while the page is open.
   function refresh() {
     api("GET", "state").then(function (next) {
+      var rolled = next.today !== state.today;
       state = next;
+      if (rolled) document.querySelectorAll("input[data-today]").forEach(function (i) { i.value = addDays(state.today, Number(i.dataset.today)); });
       if (stale) { stale = false; flash(""); }
       if ((tab === "inbox" && !openId) || tab === "link") show(tab);
     }).catch(function () {
@@ -219,7 +230,7 @@
   }
 
   function sendBox(e, q, path) {
-    var on = dateInput(state.today), message = h("textarea", { readOnly: true, rows: 9, value: q.message.text });
+    var on = todayInput(0), message = h("textarea", { readOnly: true, rows: 9, value: q.message.text });
     return h("div", {},
       h("h3", {}, "Quote " + q.no + " is saved but not sent"),
       h("p", { className: "hintp" }, "This tool sends nothing. Send the message yourself, then mark it here. Until then it is not in the hit rate."),
@@ -239,7 +250,7 @@
     var which = pick(sent.map(function (q) { return [String(q.no), "Quote " + q.no + ", " + q.total]; }));
     var what = pick([["won", "Won, they ordered"], ["lost", "Lost"], ["noanswer", "No answer, closing it"]], "Choose");
     var why = pick(state.lostReasons, "Choose"), whyField = field("Why was it lost?", why);
-    var on = dateInput(state.today), note = text("", { maxLength: 500 });
+    var on = todayInput(0), note = text("", { maxLength: 500 });
     whyField.hidden = true;
     what.addEventListener("change", function () { whyField.hidden = what.value !== "lost"; });
     return h("div", {}, h("h3", {}, "What did the customer say?"),
@@ -277,16 +288,17 @@
     var f = {};
     ["quantity", "material", "outside", "reject", "overhead", "markup", "unitPrice"].forEach(function (k) { f[k] = figure(start[k]); });
     f.delivery = text(start.delivery, { maxLength: 200, placeholder: "for example 10 working days from order" });
-    f.validUntil = dateInput(addDays(state.today, Number(usual.validDays)));
+    f.validUntil = todayInput(Number(usual.validDays));
 
     var rows = h("div"), ops = [];
     var known = h("datalist", { id: "known-machines" }, usual.machines.map(function (m) { return h("option", { value: m.name }); }));
     function addOp(o) {
       var op = { machine: text(o.machine, { maxLength: 80, autocomplete: "off" }), rate: figure(o.rate), setup: figure(o.setup), cycle: figure(o.cycle) };
       op.machine.setAttribute("list", "known-machines");
+      var filled = null; // the rate this box last took from the rate list
       op.machine.addEventListener("input", function () {
         var m = usual.machines.find(function (x) { return x.name.toLowerCase() === op.machine.value.trim().toLowerCase(); });
-        if (m) op.rate.value = m.rate;
+        if (m) { op.rate.value = filled = m.rate; } else if (filled !== null && op.rate.value === filled) { op.rate.value = ""; filled = null; } // another machine's rate must not stay behind
       });
       var row = h("div", { className: "row4" }, field("Machine", op.machine), field("Rate per hour", op.rate), field("Setup, minutes", op.setup, "whole lot"), field("Run, minutes", op.cycle, "per piece"),
         button("Remove", "ghost small", function () { ops.splice(ops.indexOf(op), 1); row.remove(); price(); }));
@@ -350,13 +362,16 @@
   function rateText(t) { return t.rate || "No results yet"; }
 
   function rateTable(title, first, rows) {
+    var heads = [first, "Hit rate", "Quoted", "Won", "Lost", "Lost on price", "No answer", "Waiting"];
+    // data-label lets a phone show each row as label: value pairs instead of cutting columns off
+    function cell(i, content) { return h("td", { className: i ? "num" : "", "data-label": heads[i] }, content); }
     return h("div", {}, h("h3", {}, title), h("div", { className: "tablewrap", tabIndex: 0, role: "region", "aria-label": title },
-      h("table", { className: "breakdown" },
-        h("thead", {}, h("tr", {}, [first, "Hit rate", "Quoted", "Won", "Lost", "Lost on price", "No answer", "Waiting"].map(function (c, i) { return h("th", { className: i ? "num" : "", scope: "col" }, c); }))),
+      h("table", { className: "breakdown stack" },
+        h("thead", {}, h("tr", {}, heads.map(function (c, i) { return h("th", { className: i ? "num" : "", scope: "col" }, c); }))),
         h("tbody", {}, rows.map(function (t) {
-          return h("tr", {}, h("td", {}, t.label),
-            h("td", { className: "num" }, t.few ? t.won + " of " + (t.won + t.lost + t.noAnswer) : t.quoted ? rateText(t) : "", t.few ? h("span", { className: "few" }, t.rate + ", too few to rely on") : null),
-            [t.quoted, t.won, t.lost, t.lostOnPrice, t.noAnswer, t.waiting].map(function (n) { return h("td", { className: "num" }, String(n)); }));
+          return h("tr", {}, cell(0, t.label),
+            cell(1, [t.few ? t.won + " of " + (t.won + t.lost + t.noAnswer) : t.quoted ? rateText(t) : "No quotes", t.few ? h("span", { className: "few" }, t.rate + ", too few to rely on") : null]),
+            [t.quoted, t.won, t.lost, t.lostOnPrice, t.noAnswer, t.waiting].map(function (n, i) { return cell(i + 2, String(n)); }));
         })))));
   }
 
@@ -425,7 +440,7 @@
   var addForm = byId("add-form");
   function resetAdd() {
     addForm.reset();
-    byId("a-received").value = state.today;
+    todayInput(0, byId("a-received"));
   }
   addForm.addEventListener("submit", function (event) {
     event.preventDefault();

@@ -473,6 +473,14 @@ func (b *Book) Price(e *Enquiry, f CostForm) (Priced, error) {
 	if len(in.Operations) == 0 {
 		p.Warnings = append(p.Warnings, "No machine time is in this costing.")
 	}
+	// A new price starts from the last quote's figures, which may predate a rate change.
+	for _, o := range in.Operations {
+		for _, m := range b.Settings.Machines {
+			if strings.EqualFold(m.Name, o.Machine) && m.Rate != o.Rate {
+				p.Warnings = append(p.Warnings, fmt.Sprintf("%s is costed at %s an hour, and your rate list now says %s.", o.Machine, Format(o.Rate, cur), Format(m.Rate, cur)))
+			}
+		}
+	}
 	return p, nil
 }
 
